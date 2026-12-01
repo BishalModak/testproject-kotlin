@@ -1,0 +1,39 @@
+workflows:
+  android-workflow:
+    name: Kotlin Android Build
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Set gradlew permissions
+        script: chmod +x ./gradlew
+      - name: Build Android Debug APK
+        script: |
+          # Replace 'composeApp' with 'androidApp' if your project uses that module name
+          ./gradlew :composeApp:assembleDebug
+    artifacts:
+      - composeApp/build/outputs/**/*.apk
+      - androidApp/build/outputs/**/*.apk
+
+  ios-workflow:
+    name: Kotlin iOS Build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      java: 17
+      xcode: latest
+    scripts:
+      - name: Set gradlew permissions
+        script: chmod +x ./gradlew
+      - name: Build iOS App (Unsigned / Simulator)
+        script: |
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            build
+    artifacts:
+      - build/Build/Products/Debug-iphonesimulator/*.app
